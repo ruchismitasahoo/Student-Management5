@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Manager</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* Reset and fonts */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(to right, #74ebd5, #acb6e5);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: #fff;
+            width: 90%;
+            max-width: 900px;
+            border-radius: 15px;
+            padding: 20px 30px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        input {
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            background-color: #6c63ff;
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background-color: #574fcf;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #6c63ff;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f3f3f3;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: 500;
+            color: green;
+        }
+
+        .error {
+            color: red;
+        }
+
+        .btn-action {
+            background-color: #ff5252;
+            margin-left: 5px;
+        }
+
+        .btn-action:hover {
+            background-color: #ff0000;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Contact Manager</h1>
+        <div class="message" id="message"></div>
+        <form id="contactForm">
+            <input type="text" id="name" placeholder="Name" required>
+            <input type="email" id="email" placeholder="Email" required>
+            <button type="submit">Add Contact</button>
+        </form>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="contactTable">
+                <!-- Contacts will appear here -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        const form = document.getElementById('contactForm');
+        const nameInput = document.getElementById('name');
+        const emailInput = document.getElementById('email');
+        const table = document.getElementById('contactTable');
+        const message = document.getElementById('message');
+
+        let contacts = [];
+
+        function showMessage(msg, isError = false) {
+            message.textContent = msg;
+            message.className = isError ? 'message error' : 'message';
+            setTimeout(() => message.textContent = '', 3000);
+        }
+
+        function renderTable() {
+            table.innerHTML = '';
+            contacts.forEach((contact, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${contact.name}</td>
+                    <td>${contact.email}</td>
+                    <td>
+                        <button onclick="editContact(${index})">Edit</button>
+                        <button class="btn-action" onclick="deleteContact(${index})">Delete</button>
+                    </td>
+                `;
+                table.appendChild(row);
+            });
+        }
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = nameInput.value.trim();
+            const email = emailInput.value.trim();
+
+            if (!name || !email) {
+                showMessage('Please fill all fields!', true);
+                return;
+            }
+
+            contacts.push({ name, email });
+            renderTable();
+            showMessage('Contact added successfully!');
+            form.reset();
+        });
+
+        function deleteContact(index) {
+            contacts.splice(index, 1);
+            renderTable();
+            showMessage('Contact deleted successfully!');
+        }
+
+        function editContact(index) {
+            const contact = contacts[index];
+            nameInput.value = contact.name;
+            emailInput.value = contact.email;
+            contacts.splice(index, 1);
+            renderTable();
+            showMessage('Edit your contact and submit!');
+        }
+    </script>
+</body>
+</html>
